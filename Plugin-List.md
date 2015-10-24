@@ -1,5 +1,3 @@
-# Plugin List
-
 ## Container
 [https://github.com/Caleydo/caleydo_web_container](https://github.com/Caleydo/caleydo_web_container)
 
