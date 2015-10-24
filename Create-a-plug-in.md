@@ -1,41 +1,59 @@
 # Introduction
 
-Plug-ins are [require.js](http://requirejs.org/) modules with an additional meta-data description as section within its `package.json` file.
+Plug-ins are [require.js](http://requirejs.org/) modules with an additional meta-data description as section within its `package.json` file. Multiple plugins can be defined within a single package.json.
 
-The [package.json](https://www.npmjs.org/doc/files/package.json.html) is the one from node-js. The dependencies should list the [bower.io](http://bower.io) compatible dependencies. In addition, there is a new section `caleydo` for customizing and defining the actual plug-in within Caleydo.
+The [package.json](https://www.npmjs.org/doc/files/package.json.html) is the one from node-js.
 
 `package.json`:
 ```JSON
 {
-  "name" : "..."
+  "name" : "...",
   "peerDependencies" : {
     "caleydo_core": "*"
-  }
+  },
   "caleydo" : {
     "plugins" : {
-      "web : [{
-         "type": "<plugin type>",
-         "id": "<plugin id same as directory>",
-         "name" : "human readable name",
-         "file" : "<module name>"
+      "web" : [{
+        "type": "app",
+        "name": "MyApp"
       }],
-      "python": [...]
+      "python": [{
+          "type": "namespace",
+          "file": "my_service",
+          "namespace": "/api/my_service"
+        }]
     },
     "dependencies": {
         "web": {
            "d3": ">=3.5.5"
         },
-        "python": { ... }
+        "python": {
+        "biopython": ">=1.65"
+       }
     }
+  },
+  "publishConfig": {
+    "registry": "http://registry.caleydo.org/"
   }
 }
 ```
 
-## plug-ins
+There are several sections in package.json:
+* **peerDependencies:** All dependencies within caleydo web, i.e., caleydo-web modules.
+* **caleydo:** Several caleydo-web specific declarations.
+* **caleydo.plugins:** Plugins specified for this module. Separated into "web" and "python" plugins.
+* **caleydo.plugins.web:** List of client-side (JavaScript/TypeScript) plugin descriptions for this module.
+* **caleydo.plugins.python:** List of server-side (Python) plugin descriptions for this module.
+* **caleydo.dependencies:** External dependencies of this module. Separated into "web" and "python".
+* **caleydo.dependencies.web:** List of client-side dependencies.
+* **caleydo.dependencies.python:** List of server-side dependencies.
+* **publishConfig:** Specifies where this module is published.
 
-A list of caleydo plug-ins which this "physical" plug-in provides. 
+Note that the dependencies are specified in a way that is compatible with [bower.io](http://bower.io).
 
-Every plug-in is described by the following entries: 
+## Plug-ins
+
+Every plug-in is described by the following entries:
 
 ```typescript
 export interface IPluginDesc {
@@ -53,7 +71,7 @@ export interface IPluginDesc {
   name : string;
   /**
    * name of the require.js module to load
-   * @default <name>/main
+   * @default <name>/<filename>
    */
   module : string;
   /**
@@ -74,83 +92,101 @@ export interface IPluginDesc {
 }
 ```
 
-Every plug-in has to have an entry method for creating the plug-in related content. Multiple plug-ins are possible file by specifying the same module but different factory methods. 
+Different plugin types may also define additional entries.
+Every plug-in has to have an entry method for creating the plug-in related content. Multiple plug-ins are possible per file by specifying different factory methods.
 
-Besides this generic description, specify plug-in types can require additional fields, as it is done by the vis plug-in type.
+Multiple plugin types are available in Caleydo web and user-defined types may be added.
 
+### Application Plugin
 
-***
+Defines a client-side application plugin. Use this to setup a web application that uses caleydo-web.
 
-**Note**: you may want to include some functions within the plug-in description. For example, within a vis plug-in you can specify a filter function. However, plain JSON doesn't support functions. Therefore a small wrapper is available using the `"eval!<code>"` pattern. During generation all entries of this kind are replaced by `<code>`. Since the final configuration is JavaScript file, you can include functions by this adapter.
-
-***
-
-## requirejs-config
-
-You may want to customize the requirejs configuration, i.e. in case you have to shim a dependency, since it doesn't support AMD loading. The elements of this entry are deeply merged in the final requirejs config. 
-
-***
-
-**Note**: you may want to use the path to the installed bower dependencies. The magic variable: `${baseUrl}` will be automatically replaced by the path during generation
-
-*** 
-
-## requirejs-bower
-
-By default, all dependencies are collected, installed using bower, and further processed to include them in requirejs. For each dependency the main entry in the corresponding `.bower.json` file is used to create a requirejs config entry. However, you might want to disable processing for specific dependencies, and configure it by your own, using the previous `requirejs-config` section. In the `ignore` property a list of bower components can be defined, which should be ignored during processing.
-
-# Create a Vis Plug-in
-A visualization plugin is used to create a visualization for a [[DataTypes]]. 
-
-## Description Extensions
-Besides the generic description, two additional optional fields are possible. 
-
-```Typescript
-/**
- * @param dim array containing the data dimensions returned by IDataType.dim
- * @returns {*[]}
- * @default: () => NaN
- */
-size: number[]
-size: (dim : number[]) => number[]
-/**
- * optional filter for which datatypes this vis can be applied to
- * @param data
- * @returns {boolean}
- * @default: () => true
- */
-filter: string
-filter: (data : datatypes.IDatatype) => boolean
-
-/**
- * optional the icon of this plugin, it should be an url relative to the plugin dir, which can be used as css background-image argument 
- */
-icon: string
-
-
-/**
- * optional alternative variant of defining a background by specifying a css class, e.g. a fontawesome css class
- */
-iconcss: string
+_Plugin Definition:_
+```JSON
+{
+  "type": "app",
+  "name": "Sample App"
+}
 ```
 
-The `template` folder contains a template for creating a new vis plugin.
 
- * `style.scss`
-   the optional style file of this vis plugin. By convention every vis plugin should restrict its style to a namespace, i.e. a CSS class. The CSS file will be referenced within the module using [require-css](https://github.com/guybedford/require-css).
- * `main.js`
-   the main module file of this plugin
-  
-[[Plug-in-Design-Guidelines]] contain a set of best practices to create a reusable plug-in. 
+An index.html file must exist.
 
-## Main.js
+_index.html_
+```html
+<!doctype html>
+<html>
+<head>
+    <title>Sample App</title>
+    <script src="/caleydo_web.js"></script>
+</head>
+<body>
+...
+</body>
+</html>
+```
+
+By default main.js is assumed to be the primary script file and is attempted to be loaded.
+
+_main.js_
+```javascript
+define(['d3', '../caleydo_core/main'], function (d3, C) {
+  //Your application code
+});
+```
+
+If your application script has a different name, e.g., "app.js", just change the script definition to
+`"<script src="/caleydo_web.js?app=./app"></script>"`.
 
 
+For an example application plugin, see [sample_app](https://github.com/Caleydo/sample_app).
 
-# Create a Datatype Plug-in
+
+### Visualization Plugin
+
+Defines a client-side visualization plugin. Visualization plugins are intended for general visualizations that are used by web applications.
+
+_Plugin Definition:_
+```JSON
+{
+  "type": "vis",
+  "name": "Sample Vis",
+  "filter": "vector",
+  "icon": "icon.svg",
+  "sizeDependsOnDataDimension": [
+    false,
+    true
+  ]
+}
+```
+
+You can specify a range of additional attributes for visualituation plugins:
+* **filter:** Specifies the data types the visualization plugin supports. You can specify supported dataset types as simple string, e.g., ``"vector"``, or as regular expression, e.g.,  ``"(vector|matrix|stratification)``. You may additionally define supported data types in a similar way by using an array: ``["(vector|matrix|stratification)", "(categorical|real|int)"]``.
+* **icon**: Icon associated with the visualization.
+* **sizeDependsOnDataDimension":** Indicates, whether the size of this visulization depends on the dimensions of the data, e.g., the rows and columns of a table. Values may be set for width and height using an array: ``[true, false]`` A single value may be specified to set both.
+* **scaling:** Specifies the scaling behavior. The following values are supported: *free* (no restrictions, default), *aspect* (the initial aspect ratio must be kept, i.e. same scaling values in both dimensions), *width-only* (only width can be scaled), *height-only* (only height can be scaled)
+
+For an example plugin, see [sample_vis](https://github.com/Caleydo/sample_vis).
+
+
+#### Create a Datatype Plug-in
 
 `template-datatype.ts`
 
 see [[DataTypes]]
 
 Typescript for improved security
+
+## requirejs-config
+
+You may want to customize the requirejs configuration, i.e. in case you have to shim a dependency, since it doesn't support AMD loading. The elements of this entry are deeply merged in the final requirejs config.
+
+***
+
+**Note**: you may want to use the path to the installed bower dependencies. The magic variable: `${baseUrl}` will be automatically replaced by the path during generation
+
+***
+
+## requirejs-bower
+
+By default, all dependencies are collected, installed using bower, and further processed to include them in requirejs. For each dependency the main entry in the corresponding `.bower.json` file is used to create a requirejs config entry. However, you might want to disable processing for specific dependencies, and configure it by your own, using the previous `requirejs-config` section. In the `ignore` property a list of bower components can be defined, which should be ignored during processing.
