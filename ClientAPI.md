@@ -17,9 +17,13 @@ missing:
 
 Core
 ==================
-## traits
+## Traits
 
-### selection trait
+We treat traits as contracts on what certain things should do and which interface they should follow. 
+
+### Selection trait
+Anything that is selectable, must implement the selection trait. You can use the SelectAble class to do that. The trait defines: 
+
     s.on("select", function(range, type))
     s.on("deselect", function(range, type))
     s.select(range, type="select")
