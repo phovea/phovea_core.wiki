@@ -5,6 +5,7 @@ Caleydo Web is a framework for data visualization on the web.
  * [How to create a plugin](Create-a-plug-in.md)
  * [Plug-in design guidelines](Plug-in-Design-Guidelines.md)
  * [Server API](ServerAPI)
+ * [Plugin List](repositories)
 
 
 # Basics
