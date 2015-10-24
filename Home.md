@@ -29,9 +29,7 @@ What do the files in the app do:
   * data - put data in this directory, define the data format via json in 
      * index.json defines the data
      * other files - contain the data
-    
   * style.scss - contains your styles
-
 
 # Data Structures 
 
