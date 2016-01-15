@@ -11,7 +11,8 @@ The build binary packages already contain a Dockerfile that is ready to build a 
 1. download and unpack the desired binary package, e.g. `caleydo_gapminder.tar.gz` 
 2. navigate to the directory `cd caleydo_gapminder`
 3. execute
-  ```bash
+
+ ```bash
 docker build -t caleydo/gapminder .
   ```
 
